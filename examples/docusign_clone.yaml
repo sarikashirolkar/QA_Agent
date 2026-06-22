@@ -1,0 +1,79 @@
+metadata:
+  project_name: "Docusign Clone Audit"
+  browser_os: "Chrome + macOS"
+  notes: "Sample config for Scaler-style clone audits."
+
+viewport:
+  width: 1280
+  height: 960
+
+artifacts_dir: "artifacts"
+
+environments:
+  clone:
+    base_url: "http://13.207.185.159/"
+    login:
+      - action: goto
+        url: "/"
+      - action: fill
+        selectors:
+          - 'input[name="username"]'
+          - 'input[type="text"]'
+          - 'input[placeholder*="user" i]'
+        value: "scalerailabs"
+      - action: fill
+        selectors:
+          - 'input[name="password"]'
+          - 'input[type="password"]'
+          - 'input[placeholder*="password" i]'
+        value: "QA@ScalerAILabs"
+      - action: click
+        selectors:
+          - 'button[type="submit"]'
+          - 'button:has-text("Login")'
+          - 'button:has-text("Sign in")'
+      - action: wait_for_timeout
+        value: 2000
+  oracle:
+    base_url: "https://app.docusign.com/"
+    login: []
+
+flows:
+  - name: "landing_login_health"
+    module: "Authentication"
+    clone_steps:
+      - action: goto
+        url: "/"
+      - action: wait_for_timeout
+        value: 1500
+    oracle_steps: []
+    expectations:
+      clone:
+        url_contains: ["/", "http"]
+        text_present: ["sign", "document"]
+        no_placeholder_text: true
+      oracle: {}
+    detectors:
+      - type: visual_diff_below
+        threshold: 0.35
+      - type: no_static_epochish_dates
+
+  - name: "post_login_home"
+    module: "Home"
+    clone_steps:
+      - action: login
+      - action: wait_for_timeout
+        value: 2000
+    oracle_steps: []
+    expectations:
+      clone:
+        title_contains: []
+        no_placeholder_text: true
+      oracle: {}
+    detectors:
+      - type: text_present
+        values: ["Inbox"]
+
+report_defaults:
+  viewport: "1280x960"
+  reproducibility: "Always"
